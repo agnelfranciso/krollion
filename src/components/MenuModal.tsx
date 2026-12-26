@@ -126,32 +126,30 @@ export const MenuModal: React.FC<MenuModalProps> = ({
           >
             AI PROVIDER
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenAbout();
+            }}
+            className="p-2.5 border border-white/15 text-xs tracking-wider hover:border-[#4de3ff] cursor-pointer"
+          >
+            ABOUT US
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenLegal();
+            }}
+            className="p-2.5 border border-white/15 text-xs tracking-wider hover:border-[#4de3ff] cursor-pointer"
+          >
+            LEGAL &amp; PRIVACY
+          </button>
         </div>
 
-        <div className="text-center text-[11px] text-[#7d93b8] pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-          <span>free &amp; unlimited</span>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenAbout();
-              }}
-              className="text-[#4de3ff] hover:underline cursor-pointer"
-            >
-              ABOUT US
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenLegal();
-              }}
-              className="text-[#7d93b8] hover:text-white underline cursor-pointer"
-            >
-              LEGAL
-            </button>
-          </div>
+        <div className="text-center text-[11px] text-[#7d93b8] pt-2 border-t border-white/10">
+          one in a krollion · free &amp; unlimited
         </div>
       </div>
     </div>
