@@ -69,11 +69,15 @@ async function runWithFallback<T>(
 ): Promise<T> {
   const candidates = getFallbackConfigs(primary);
   let lastError: unknown;
-  for (const cfg of candidates) {
-    try {
-      return await fn(cfg);
-    } catch (err) {
-      lastError = err;
+  for (let i = 0; i < candidates.length; i++) {
+    const cfg = candidates[i];
+    const attempts = i === 0 ? 2 : 1; // Retry primary once for transient JSON glitches
+    for (let a = 0; a < attempts; a++) {
+      try {
+        return await fn(cfg);
+      } catch (err) {
+        lastError = err;
+      }
     }
   }
   throw lastError instanceof Error ? lastError : new Error('All configured AI providers failed.');
@@ -90,22 +94,39 @@ export interface EvaluatedAnswerResult {
   rejectReason?: string;
 }
 
+function sanitizeJsonText(text: string): string {
+  // Remove trailing commas before } or ]
+  return text.replace(/,\s*([}\]])/g, '$1');
+}
+
 function extractJson<T>(raw: string): T {
   const trimmed = raw.trim();
-  // Strip markdown code fences if present
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fenced ? fenced[1].trim() : trimmed;
-  try {
-    return JSON.parse(candidate) as T;
-  } catch {
-    // Fallback: locate outermost { ... }
-    const start = candidate.indexOf('{');
-    const end = candidate.lastIndexOf('}');
-    if (start !== -1 && end > start) {
-      return JSON.parse(candidate.slice(start, end + 1)) as T;
+
+  const tryParse = (str: string): T | null => {
+    try {
+      return JSON.parse(str) as T;
+    } catch {
+      try {
+        return JSON.parse(sanitizeJsonText(str)) as T;
+      } catch {
+        return null;
+      }
     }
-    throw new Error('AI returned invalid JSON. Try again or switch model.');
+  };
+
+  const direct = tryParse(candidate);
+  if (direct !== null) return direct;
+
+  const start = candidate.indexOf('{');
+  const end = candidate.lastIndexOf('}');
+  if (start !== -1 && end > start) {
+    const sliced = tryParse(candidate.slice(start, end + 1));
+    if (sliced !== null) return sliced;
   }
+
+  throw new Error('AI returned malformed JSON. Retrying or switching AI...');
 }
 
 declare global {
@@ -431,29 +452,21 @@ export async function generateDivePrompts(
 
   const avoidClause =
     recentPrompts.length > 0
-      ? `Do NOT repeat or closely paraphrase any of these recent prompts: ${recentPrompts.slice(-25).join(' | ')}`
+      ? `Avoid repeating: ${recentPrompts.slice(-10).join(' | ')}`
       : '';
 
-  const systemInstruction = `You design wildly varied, broad, open-ended trivia prompts for Krollion (modeled after Krillion, the reverse-Family-Feud obscurity game).
+  const systemInstruction = `You design wildly varied, broad, open-ended trivia prompts for Krollion (the reverse-Family-Feud obscurity game).
 
-CRITICAL RULES FOR MAXIMUM VARIETY:
-1. EVERY prompt MUST be BROAD and OPEN-ENDED with at least 50+ valid real-world answers (never a single-answer trivia question!).
-2. NEVER make all 7 prompts sound the same! Vary BOTH the phrasing/format AND the subject angle across all 7 prompts:
-   - Mix different starters & structures (do NOT start every prompt with "Name a..."):
-     * Trait-based: "An animal that...", "A food that...", "A country with..."
-     * Situational / Object: "Something you'd find in...", "Something people collect"
-     * Era / Origin: "A 1990s...", "A dish from...", "A classic..."
-     * Taxonomy: "A type of...", "A breed of...", "A branch of..."
-     * Word / Lateral: "A word that...", "A job that...", "A sport played with..."
-     * Fictional / Cultural: "A fictional...", "A famous...", "A myth about..."
-     * Classic direct: "Name a..." (use at most 1–2 times per dive!)
-3. Each prompt should be 4 to 11 words, crystal clear, and unambiguous.
-4. For EACH prompt, also generate:
-   - krillionAnswer: A real, 100% undeniably valid, super-obscure "One in a Krillion" (+100 pts) answer.
-   - krillionNote: A fascinating 1-sentence trivia fact about that krillionAnswer.
-   - sampleAnswers: 5 additional valid example answers covering "plankton", "tooclever", "schooler", "rare", and "deepcut".
+CRITICAL RULES:
+1. EVERY prompt MUST be BROAD and OPEN-ENDED with 50+ valid answers (never a single-answer question).
+2. Vary phrasing across all 7 prompts (trait-based, era/decade, taxonomy, place/origin, everyday object, lateral/wordplay, pop-culture).
+3. Keep each prompt 4 to 11 words. Never use unescaped double quotes inside JSON strings.
+4. For EACH prompt, generate:
+   - krillionAnswer: A real, 100% valid, super-obscure "One in a Krollion" (+100 pts) answer.
+   - krillionNote: One short sentence explaining why it fits.
+   - sampleAnswers: 4 concise example answers for "plankton", "schooler", "rare", and "deepcut" (no notes needed on sampleAnswers).
 
-Return JSON with shape:
+Return valid JSON:
 {
   "items": [
     {
@@ -461,11 +474,10 @@ Return JSON with shape:
       "krillionAnswer": "...",
       "krillionNote": "...",
       "sampleAnswers": [
-        { "answer": "...", "tier": "plankton", "note": "..." },
-        { "answer": "...", "tier": "tooclever", "note": "..." },
-        { "answer": "...", "tier": "schooler", "note": "..." },
-        { "answer": "...", "tier": "rare", "note": "..." },
-        { "answer": "...", "tier": "deepcut", "note": "..." }
+        { "answer": "...", "tier": "plankton" },
+        { "answer": "...", "tier": "schooler" },
+        { "answer": "...", "tier": "rare" },
+        { "answer": "...", "tier": "deepcut" }
       ]
     }
   ]
