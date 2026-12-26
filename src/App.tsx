@@ -149,9 +149,21 @@ export function App() {
   const [crtZap, setCrtZap] = useState(false);
   const [rejectJolt, setRejectJolt] = useState(0);
   const [scoreSlam, setScoreSlam] = useState(0);
+  const [viewportH, setViewportH] = useState<number | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const evaluatingRef = useRef(false);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const onResize = () => setViewportH(Math.round(vv.height));
+    onResize();
+    vv.addEventListener('resize', onResize);
+    return () => vv.removeEventListener('resize', onResize);
+  }, []);
+
+  const isCompactKeyboard = viewportH !== null && viewportH < 520;
 
   useEffect(() => {
     soundEngine.enabled = settings.soundEnabled;
@@ -417,9 +429,10 @@ export function App() {
 
   return (
     <div
-      className={`w-full h-full ${settings.lowPowerMode ? 'low-power' : ''} ${
+      className={`w-full crt-root ${settings.lowPowerMode ? 'low-power' : ''} ${
         settings.colorblindMode ? 'colorblind' : ''
       }`}
+      style={{ height: viewportH ? `${viewportH}px` : '100dvh' }}
     >
       <div className={`ds-crt ${crtZap ? 'zap' : ''}`} />
       <div className={`ds-edge ${phase === 'playing' && timeLeft <= 5 ? 'danger' : ''}`} />
@@ -429,20 +442,20 @@ export function App() {
         type="button"
         onClick={() => setMenuOpen(true)}
         aria-label="Open menu"
-        className="fixed top-4 left-4 z-30 w-9 h-9 flex items-center justify-center bg-[#0b1528]/90 border border-[#4de3ff]/75 text-[#e8f1ff] hover:border-[#4de3ff] cursor-pointer"
+        className="fixed top-3 left-2.5 sm:top-4 sm:left-4 z-30 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-[#0b1528]/90 border border-[#4de3ff]/75 text-[#e8f1ff] hover:border-[#4de3ff] cursor-pointer"
       >
-        <PixelMenuIcon size={18} />
+        <PixelMenuIcon size={16} />
       </button>
 
       {/* Top-Right Controls */}
-      <div className="fixed top-4 right-4 z-30 flex flex-col gap-2">
+      <div className="fixed top-3 right-2.5 sm:top-4 sm:right-4 z-30 flex flex-col gap-2">
         <button
           type="button"
           onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
           title={settings.soundEnabled ? 'Mute sound' : 'Unmute sound'}
-          className="w-9 h-9 flex items-center justify-center bg-[#0b1528]/85 border border-white/20 text-[#e8f1ff] hover:border-[#4de3ff] cursor-pointer"
+          className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-[#0b1528]/85 border border-white/20 text-[#e8f1ff] hover:border-[#4de3ff] cursor-pointer"
         >
-          <PixelSoundIcon muted={!settings.soundEnabled} size={18} />
+          <PixelSoundIcon muted={!settings.soundEnabled} size={16} />
         </button>
         {(phase === 'landing' || phase === 'summary') && (
           <>
@@ -468,7 +481,7 @@ export function App() {
 
       {/* Active Game HUD (DEPTH / PROGRESS / SCORE) */}
       {phase !== 'landing' && phase !== 'about' && phase !== 'loading_dive' && phase !== 'summary' && (
-        <div className="fixed top-3.5 sm:top-4 left-1/2 -translate-x-1/2 z-30 w-full max-w-xl px-14 sm:px-16 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+        <div className="fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-30 w-full max-w-xl px-12 sm:px-16 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
           <div className="ds-pod">
             <div className="label text-[8px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] text-[#7d93b8]">DEPTH</div>
             <div className="text-sm sm:text-xl font-bold text-[#4de3ff] leading-tight">{depth}m</div>
@@ -788,20 +801,36 @@ export function App() {
 
         {/* ACTIVE GAMEPLAY & EVALUATING */}
         {(phase === 'playing' || phase === 'evaluating') && prompts[roundIndex] && (
-          <div className="w-full h-full flex flex-col items-center justify-between pt-16 sm:pt-24 pb-[calc(14px+env(safe-area-inset-bottom,0px))] px-3 sm:px-4 gap-2">
-            <div className="ds-card ds-px w-full max-w-lg text-center mt-1 sm:mt-4 mr-10 sm:mr-0 !py-3 sm:!py-5 !px-4 sm:!px-6">
-              <div className="text-[10px] sm:text-[11px] tracking-[0.28em] text-[#ff5d8f] uppercase mb-1 sm:mb-2">
+          <div
+            className={`w-full h-full flex flex-col items-center justify-between px-3 sm:px-4 gap-2 ${
+              isCompactKeyboard
+                ? 'pt-14 pb-2'
+                : 'pt-16 sm:pt-24 pb-[calc(14px+env(safe-area-inset-bottom,0px))]'
+            }`}
+          >
+            <div
+              className={`ds-card ds-px w-full max-w-lg text-center mr-10 sm:mr-0 ${
+                isCompactKeyboard
+                  ? '!py-2 !px-3 mt-0'
+                  : 'mt-1 sm:mt-4 !py-3 sm:!py-5 !px-4 sm:!px-6'
+              }`}
+            >
+              <div className="text-[10px] sm:text-[11px] tracking-[0.28em] text-[#ff5d8f] uppercase mb-0.5 sm:mb-2">
                 PROMPT {roundIndex + 1} OF {PROMPTS_PER_DIVE}
               </div>
               <div
-                className="font-[var(--font-pixel)] text-2xl sm:text-4xl leading-tight sm:leading-snug text-[#e8f1ff]"
+                className={`font-[var(--font-pixel)] leading-tight sm:leading-snug text-[#e8f1ff] ${
+                  isCompactKeyboard ? 'text-xl' : 'text-2xl sm:text-4xl'
+                }`}
                 style={{ textShadow: '0 0 16px #e8f1ff40, 2px 0 #ff5d8f2e, -2px 0 #4de3ff2e' }}
               >
                 {prompts[roundIndex].prompt}
               </div>
-              <div className="text-[10px] sm:text-[11px] tracking-[0.14em] text-[#7d93b8] mt-1.5 sm:mt-3">
-                ▼ rarer answers sink deeper ▼
-              </div>
+              {!isCompactKeyboard && (
+                <div className="text-[10px] sm:text-[11px] tracking-[0.14em] text-[#7d93b8] mt-1.5 sm:mt-3">
+                  ▼ rarer answers sink deeper ▼
+                </div>
+              )}
             </div>
 
             <div
