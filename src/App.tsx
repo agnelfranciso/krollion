@@ -830,7 +830,7 @@ export function App() {
             }`}
           >
             <div
-              className={`ds-card ds-px w-full max-w-lg text-center mr-10 sm:mr-0 ${
+              className={`ds-card ds-px w-full max-w-lg mx-auto text-center ${
                 isCompactKeyboard
                   ? '!py-2 !px-3 mt-0'
                   : 'mt-1 sm:mt-4 !py-3 sm:!py-5 !px-4 sm:!px-6'

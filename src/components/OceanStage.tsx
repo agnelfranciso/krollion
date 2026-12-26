@@ -254,15 +254,15 @@ export const OceanStage: React.FC<OceanStageProps> = ({
         </div>
       )}
 
-      {/* Ocean Landmarks */}
-      {phase !== 'landing' && phase !== 'summary' && phase !== 'about' && (
+      {/* Ocean Landmarks (only during active descent so they never overlap prompt or result text) */}
+      {phase === 'descending' && (
         <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 3 }}>
           {visibleLandmarks.map((lm, idx) => (
             <div
               key={lm.depth}
               className="absolute right-14 sm:right-20 max-w-[56vw] sm:max-w-[65vw] text-[10px] sm:text-[11px] tracking-wider text-right opacity-60 transition-opacity duration-500"
               style={{
-                top: `${30 + idx * 18}%`,
+                top: `${26 + idx * 18}%`,
                 color: 'var(--color-drift)',
               }}
             >
@@ -272,12 +272,12 @@ export const OceanStage: React.FC<OceanStageProps> = ({
         </div>
       )}
 
-      {/* Right-Edge Vertical Depth Ruler (stops above bottom input dock) */}
+      {/* Right-Edge Vertical Depth Ruler (hidden on narrow mobile during playing/result to prevent overlap) */}
       {phase !== 'summary' && phase !== 'about' && (
         <div
-          className={`absolute right-1.5 sm:right-4 top-20 bottom-24 w-12 sm:w-14 pointer-events-none flex flex-col justify-between items-end border-r border-white/25 pr-1.5 sm:pr-2 ${
-            phase === 'landing' ? 'opacity-35' : ''
-          }`}
+          className={`absolute right-1.5 sm:right-4 top-20 bottom-24 w-12 sm:w-14 pointer-events-none flex-col justify-between items-end border-r border-white/25 pr-1.5 sm:pr-2 ${
+            phase === 'descending' ? 'flex' : 'hidden sm:flex'
+          } ${phase === 'landing' ? 'opacity-35' : ''}`}
           style={{ zIndex: 4 }}
         >
           {uniqueMarks.map((m) => (
