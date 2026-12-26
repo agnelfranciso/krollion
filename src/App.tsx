@@ -688,14 +688,14 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => setPhase('about')}
-                    className="text-[#7d93b8] hover:text-[#4de3ff] underline cursor-pointer"
+                    className="hidden sm:inline text-[#7d93b8] hover:text-[#4de3ff] underline cursor-pointer"
                   >
                     About Us
                   </button>
                   <button
                     type="button"
                     onClick={() => setPhase('legal')}
-                    className="text-[#7d93b8] hover:text-[#4de3ff] underline cursor-pointer"
+                    className="hidden sm:inline text-[#7d93b8] hover:text-[#4de3ff] underline cursor-pointer"
                   >
                     Legal
                   </button>
