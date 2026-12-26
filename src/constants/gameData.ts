@@ -172,7 +172,7 @@ export const AI_PROVIDERS: ProviderPreset[] = [
     suggestedModels: ['gpt-4o-mini', 'gemini-2.0-flash', 'claude-3-5-sonnet', 'deepseek-chat'],
     requiresKey: false,
     needsBaseUrl: false,
-    note: 'Free browser-native AI with no API key required! (May prompt a one-time free Puter sign-in).',
+    note: 'Free browser-native AI (no API key required). You may be redirected to sign in to a free Puter account on first use, and response speed may be slower depending on Puter plan limits.',
   },
   {
     id: 'gemini',

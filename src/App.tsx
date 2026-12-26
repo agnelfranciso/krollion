@@ -783,6 +783,12 @@ export function App() {
                         );
                       })}
                     </div>
+                    {aiConfig.provider === 'puter' && (
+                      <div className="border border-[#ffd166]/40 bg-[#ffd166]/10 px-2.5 py-1.5 text-[10px] leading-snug text-[#ffd166]">
+                        Note: Puter AI may redirect you to sign in on first use and can be slower
+                        depending on its free plan.
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -804,6 +810,12 @@ export function App() {
                 AI is crafting open-ended prompts &amp; hidden One in a Krollion answers
                 {customTopic.trim() ? ` for "${customTopic.trim()}"` : ` (${selectedPack.name})`}.
               </div>
+              {aiConfig.provider === 'puter' && (
+                <div className="text-[11px] text-[#ffd166]/90 border border-[#ffd166]/30 bg-[#ffd166]/10 px-3 py-1.5">
+                  Puter AI may prompt a sign-in redirect on first use and can be slower depending on
+                  its plan.
+                </div>
+              )}
             </div>
           </div>
         )}
