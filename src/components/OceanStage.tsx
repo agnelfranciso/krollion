@@ -272,13 +272,13 @@ export const OceanStage: React.FC<OceanStageProps> = ({
         </div>
       )}
 
-      {/* Right-Edge Vertical Depth Ruler */}
+      {/* Right-Edge Vertical Depth Ruler (stops above bottom input dock) */}
       {phase !== 'summary' && phase !== 'about' && (
         <div
-          className={`absolute right-1.5 sm:right-4 top-20 bottom-12 w-12 sm:w-14 pointer-events-none flex flex-col justify-between items-end border-r border-white/25 pr-1.5 sm:pr-2 ${
+          className={`absolute right-1.5 sm:right-4 top-20 bottom-24 w-12 sm:w-14 pointer-events-none flex flex-col justify-between items-end border-r border-white/25 pr-1.5 sm:pr-2 ${
             phase === 'landing' ? 'opacity-35' : ''
           }`}
-          style={{ zIndex: 8 }}
+          style={{ zIndex: 4 }}
         >
           {uniqueMarks.map((m) => (
             <div key={m} className="relative flex items-center gap-1.5 text-[10px] text-white/55">

@@ -468,10 +468,10 @@ export function App() {
 
       {/* Active Game HUD (DEPTH / PROGRESS / SCORE) */}
       {phase !== 'landing' && phase !== 'about' && phase !== 'loading_dive' && phase !== 'summary' && (
-        <div className="fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-30 w-full max-w-xl px-12 sm:px-14 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+        <div className="fixed top-3.5 sm:top-4 left-1/2 -translate-x-1/2 z-30 w-full max-w-xl px-14 sm:px-16 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
           <div className="ds-pod">
-            <div className="label text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em] text-[#7d93b8]">DEPTH</div>
-            <div className="text-base sm:text-xl font-bold text-[#4de3ff] leading-tight">{depth}m</div>
+            <div className="label text-[8px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] text-[#7d93b8]">DEPTH</div>
+            <div className="text-sm sm:text-xl font-bold text-[#4de3ff] leading-tight">{depth}m</div>
           </div>
 
           <div className="flex flex-col items-center">
@@ -482,16 +482,19 @@ export function App() {
                 return <i key={idx} className={done ? 'done' : current ? 'cur' : ''} />;
               })}
             </div>
-            <div className="text-[9px] sm:text-[10px] tracking-widest text-[#7d93b8] mt-1">
+            <div
+              className="text-[9px] sm:text-[10px] font-bold tracking-widest text-[#e8f1ff] mt-1"
+              style={{ textShadow: '0 1px 4px rgba(5, 10, 20, 0.95)' }}
+            >
               {roundIndex + 1} / {PROMPTS_PER_DIVE}
             </div>
           </div>
 
           <div className="ds-pod text-right">
-            <div className="label text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em] text-[#7d93b8]">SCORE</div>
+            <div className="label text-[8px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] text-[#7d93b8]">SCORE</div>
             <div
               key={scoreSlam}
-              className={`text-base sm:text-xl font-bold text-[#ff5d8f] leading-tight ${
+              className={`text-sm sm:text-xl font-bold text-[#ff5d8f] leading-tight ${
                 scoreSlam > 0 ? 'animate-score-slam' : ''
               }`}
             >
@@ -785,25 +788,25 @@ export function App() {
 
         {/* ACTIVE GAMEPLAY & EVALUATING */}
         {(phase === 'playing' || phase === 'evaluating') && prompts[roundIndex] && (
-          <div className="w-full h-full flex flex-col items-center justify-between pt-20 sm:pt-24 pb-[calc(18px+env(safe-area-inset-bottom,0px))] px-3 sm:px-4">
-            <div className="ds-card ds-px w-full max-w-lg text-center mt-2 sm:mt-4 mr-8 sm:mr-0">
-              <div className="text-[11px] tracking-[0.32em] text-[#ff5d8f] uppercase mb-2">
+          <div className="w-full h-full flex flex-col items-center justify-between pt-16 sm:pt-24 pb-[calc(14px+env(safe-area-inset-bottom,0px))] px-3 sm:px-4 gap-2">
+            <div className="ds-card ds-px w-full max-w-lg text-center mt-1 sm:mt-4 mr-10 sm:mr-0 !py-3 sm:!py-5 !px-4 sm:!px-6">
+              <div className="text-[10px] sm:text-[11px] tracking-[0.28em] text-[#ff5d8f] uppercase mb-1 sm:mb-2">
                 PROMPT {roundIndex + 1} OF {PROMPTS_PER_DIVE}
               </div>
               <div
-                className="font-[var(--font-pixel)] text-2xl sm:text-4xl leading-snug text-[#e8f1ff]"
+                className="font-[var(--font-pixel)] text-2xl sm:text-4xl leading-tight sm:leading-snug text-[#e8f1ff]"
                 style={{ textShadow: '0 0 16px #e8f1ff40, 2px 0 #ff5d8f2e, -2px 0 #4de3ff2e' }}
               >
                 {prompts[roundIndex].prompt}
               </div>
-              <div className="text-[11px] tracking-[0.14em] text-[#7d93b8] mt-3">
+              <div className="text-[10px] sm:text-[11px] tracking-[0.14em] text-[#7d93b8] mt-1.5 sm:mt-3">
                 ▼ rarer answers sink deeper ▼
               </div>
             </div>
 
             <div
               key={rejectJolt}
-              className={`ds-dock w-full max-w-xl space-y-2 ${timeLeft <= 5 ? 'hot' : ''} ${
+              className={`ds-dock w-full max-w-xl space-y-2 relative z-20 ${timeLeft <= 5 ? 'hot' : ''} ${
                 rejectJolt > 0 ? 'animate-reject-jolt' : ''
               }`}
             >

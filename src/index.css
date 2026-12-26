@@ -135,8 +135,8 @@ select {
 
 .ds-pod {
   background: linear-gradient(#101d33eb, #0b1526eb);
-  min-width: 72px;
-  padding: 4px 9px 5px;
+  min-width: 62px;
+  padding: 3px 7px 4px;
   box-shadow: 0 0 0 2px #060d1a, 0 0 0 4px #1b3050, inset 0 2px #e8f1ff0f;
 }
 
@@ -149,16 +149,26 @@ select {
 
 .ds-dots {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .ds-dots i {
   display: block;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   background: #12233d;
   box-shadow: 0 0 0 2px #060d1a;
   transition: background 0.4s, box-shadow 0.4s, transform 0.4s var(--ds-ease-snap);
+}
+
+@media (min-width: 640px) {
+  .ds-dots {
+    gap: 6px;
+  }
+  .ds-dots i {
+    width: 10px;
+    height: 10px;
+  }
 }
 
 .ds-dots i.done {
