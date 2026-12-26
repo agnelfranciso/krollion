@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://krollion.vercel.app/sitemap.xml

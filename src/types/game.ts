@@ -49,6 +49,7 @@ export interface RoundResult {
 export type GamePhase =
   | 'landing'
   | 'about'
+  | 'legal'
   | 'loading_dive'
   | 'countdown'
   | 'playing'

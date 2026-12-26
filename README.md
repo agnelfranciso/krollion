@@ -116,6 +116,7 @@ npm run build
 
 ---
 
-## 📄 License
+## ⚖️ Disclaimer & License
 
-Open-source student project. Built for fun, learning, and unlimited trivia dives.
+- **Not Affiliated / Not Competing:** Krollion is an independent, non-commercial, open-source student project inspired by [Krillion](https://krillion.io). It is **not affiliated with, endorsed by, or built to compete with Krillion**—there are no ads, no subscriptions, and no monetization. Please support the original [krillion.io](https://krillion.io) for the official daily community dive.
+- **License:** Open-source under the [MIT License](LICENSE).

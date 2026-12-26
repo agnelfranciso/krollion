@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AboutPage } from './components/AboutPage';
 import { AiProviderIcon } from './components/AiProviderIcons';
 import { AiSetupModal } from './components/AiSetupModal';
+import { LegalPage } from './components/LegalPage';
 import { MenuModal } from './components/MenuModal';
 import { OceanStage } from './components/OceanStage';
 import {
@@ -501,7 +502,7 @@ export function App() {
       </div>
 
       {/* Active Game HUD (DEPTH / PROGRESS / SCORE) */}
-      {phase !== 'landing' && phase !== 'about' && phase !== 'loading_dive' && phase !== 'summary' && (
+      {phase !== 'landing' && phase !== 'about' && phase !== 'legal' && phase !== 'loading_dive' && phase !== 'summary' && (
         <div className="fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-30 w-full max-w-xl px-12 sm:px-16 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
           <div className="ds-pod">
             <div className="label text-[8px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] text-[#7d93b8]">DEPTH</div>
@@ -690,6 +691,13 @@ export function App() {
                     className="text-[#7d93b8] hover:text-[#4de3ff] underline cursor-pointer"
                   >
                     About Us
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPhase('legal')}
+                    className="text-[#7d93b8] hover:text-[#4de3ff] underline cursor-pointer"
+                  >
+                    Legal
                   </button>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -1041,6 +1049,17 @@ export function App() {
           />
         )}
 
+        {/* LEGAL PAGE */}
+        {phase === 'legal' && (
+          <LegalPage
+            onOpenAbout={() => setPhase('about')}
+            onBackHome={() => {
+              setDepth(0);
+              setPhase('landing');
+            }}
+          />
+        )}
+
         {/* SUMMARY SCREEN */}
         {phase === 'summary' && (
           <SummaryScreen
@@ -1100,6 +1119,7 @@ export function App() {
         onOpenWardrobe={() => setWardrobeOpen(true)}
         onOpenApiKey={() => setAiModalOpen(true)}
         onOpenAbout={() => setPhase('about')}
+        onOpenLegal={() => setPhase('legal')}
         onGoHome={() => {
           setDepth(0);
           setPhase('landing');

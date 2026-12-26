@@ -48,7 +48,12 @@ export const OceanStage: React.FC<OceanStageProps> = ({
 }) => {
   const depthRatio = Math.min(1, currentDepth / 5500);
   const showSurface =
-    phase === 'landing' || phase === 'loading_dive' || phase === 'summary' || currentDepth < 350;
+    phase === 'landing' ||
+    phase === 'loading_dive' ||
+    phase === 'summary' ||
+    phase === 'about' ||
+    phase === 'legal' ||
+    currentDepth < 350;
 
   const waterTop =
     depthRatio < 0.25 ? '#0d3154' : depthRatio < 0.6 ? '#081e38' : '#030814';
@@ -273,7 +278,7 @@ export const OceanStage: React.FC<OceanStageProps> = ({
       )}
 
       {/* Right-Edge Vertical Depth Ruler (hidden on narrow mobile during playing/result to prevent overlap) */}
-      {phase !== 'summary' && phase !== 'about' && (
+      {phase !== 'summary' && phase !== 'about' && phase !== 'legal' && (
         <div
           className={`absolute right-1.5 sm:right-4 top-20 bottom-24 w-12 sm:w-14 pointer-events-none flex-col justify-between items-end border-r border-white/25 pr-1.5 sm:pr-2 ${
             phase === 'descending' ? 'flex' : 'hidden sm:flex'

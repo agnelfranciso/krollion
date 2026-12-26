@@ -11,6 +11,7 @@ interface MenuModalProps {
   onOpenWardrobe: () => void;
   onOpenApiKey: () => void;
   onOpenAbout: () => void;
+  onOpenLegal: () => void;
   onGoHome: () => void;
   onClose: () => void;
 }
@@ -24,6 +25,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
   onOpenWardrobe,
   onOpenApiKey,
   onOpenAbout,
+  onOpenLegal,
   onGoHome,
   onClose,
 }) => {
@@ -126,18 +128,30 @@ export const MenuModal: React.FC<MenuModalProps> = ({
           </button>
         </div>
 
-        <div className="text-center text-[11px] text-[#7d93b8] pt-2 border-t border-white/10 flex items-center justify-between">
-          <span>one in a krollion · free &amp; unlimited</span>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onOpenAbout();
-            }}
-            className="text-[#4de3ff] hover:underline cursor-pointer"
-          >
-            ABOUT US
-          </button>
+        <div className="text-center text-[11px] text-[#7d93b8] pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+          <span>free &amp; unlimited</span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenAbout();
+              }}
+              className="text-[#4de3ff] hover:underline cursor-pointer"
+            >
+              ABOUT US
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenLegal();
+              }}
+              className="text-[#7d93b8] hover:text-white underline cursor-pointer"
+            >
+              LEGAL
+            </button>
+          </div>
         </div>
       </div>
     </div>
