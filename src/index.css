@@ -49,6 +49,7 @@ body,
   color: var(--color-foam);
   font-family: var(--font-mono-ui);
   overflow: hidden;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
 }
 

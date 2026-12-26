@@ -157,10 +157,17 @@ export function App() {
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
-    const onResize = () => setViewportH(Math.round(vv.height));
+    const onResize = () => {
+      setViewportH(Math.round(vv.height));
+      window.scrollTo(0, 0);
+    };
     onResize();
     vv.addEventListener('resize', onResize);
-    return () => vv.removeEventListener('resize', onResize);
+    vv.addEventListener('scroll', onResize);
+    return () => {
+      vv.removeEventListener('resize', onResize);
+      vv.removeEventListener('scroll', onResize);
+    };
   }, []);
 
   const isCompactKeyboard = viewportH !== null && viewportH < 520;
@@ -384,6 +391,20 @@ export function App() {
       evaluatingRef.current = false;
     }
   };
+
+  // Allow Enter key to advance on round_result screen
+  useEffect(() => {
+    if (phase !== 'round_result') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleNextRound();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, roundIndex, rounds]);
 
   const handleNextRound = () => {
     if (roundIndex + 1 < PROMPTS_PER_DIVE) {
@@ -884,10 +905,33 @@ export function App() {
                     type="text"
                     value={answerInput}
                     disabled={phase === 'evaluating'}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    enterKeyHint="send"
+                    onFocus={() => window.scrollTo(0, 0)}
                     onChange={(e) => setAnswerInput(e.target.value)}
                     placeholder={phase === 'evaluating' ? 'judging rarity...' : 'type one answer…'}
-                    className="w-full bg-[#050a14]/90 border-2 border-[#4de3ff]/75 px-3 sm:px-4 py-2.5 sm:py-3 text-base text-[#e8f1ff] placeholder-[#3d4f6e] focus:outline-none focus:border-[#4de3ff]"
+                    className={`w-full bg-[#050a14]/90 border-2 px-3 sm:px-4 pr-9 py-2.5 sm:py-3 text-base text-[#e8f1ff] placeholder-[#3d4f6e] focus:outline-none transition-colors ${
+                      phase === 'evaluating'
+                        ? 'border-[#4de3ff] opacity-80'
+                        : 'border-[#4de3ff]/75 focus:border-[#4de3ff]'
+                    }`}
                   />
+                  {answerInput.length > 0 && phase === 'playing' && (
+                    <button
+                      type="button"
+                      aria-label="Clear answer"
+                      onClick={() => {
+                        setAnswerInput('');
+                        inputRef.current?.focus();
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-xs text-[#7d93b8] hover:text-white cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  )}
                   <div className="ds-fuse">
                     <div
                       className="ds-fuse-fill"
@@ -899,13 +943,15 @@ export function App() {
                 <button
                   type="submit"
                   disabled={!answerInput.trim() || phase === 'evaluating'}
-                  className={`px-4 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm font-bold tracking-widest border-2 transition-colors ${
-                    answerInput.trim() && phase === 'playing'
-                      ? 'border-[#ff5d8f] bg-[#ff5d8f]/25 text-[#ff5d8f] hover:bg-[#ff5d8f]/35 cursor-pointer'
-                      : 'border-white/15 bg-[#0a1426]/80 text-[#3d4f6e] cursor-not-allowed'
+                  className={`px-4 sm:px-5 py-3 sm:py-3.5 text-xs sm:text-sm font-bold tracking-widest border-2 transition-colors shrink-0 ${
+                    phase === 'evaluating'
+                      ? 'border-[#4de3ff] bg-[#4de3ff]/20 text-[#4de3ff] cursor-wait'
+                      : answerInput.trim()
+                        ? 'border-[#ff5d8f] bg-[#ff5d8f]/25 text-[#ff5d8f] hover:bg-[#ff5d8f]/35 cursor-pointer'
+                        : 'border-white/15 bg-[#0a1426]/80 text-[#3d4f6e] cursor-not-allowed'
                   }`}
                 >
-                  {phase === 'evaluating' ? '...' : 'DIVE'}
+                  {phase === 'evaluating' ? 'JUDGING' : 'DIVE'}
                 </button>
               </form>
             </div>
